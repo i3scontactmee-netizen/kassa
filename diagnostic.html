@@ -4,7 +4,7 @@
 <h2>Fichiers du site</h2><div id="f"></div><h2>Votre navigateur</h2><div id="e"></div>
 <p style="margin-top:24px"><a href="./">Ouvrir Kassa</a></p>
 <script>
-const FILES=[['index.html',['Chargement de Kassa']],['demo.html',['code d’essai de 48 h','version 4 (11/12/2026)']],['pro.html',['endTest','version 4 (11/12/2026)']],['sw.js',['kassa-v4']],['manifest.webmanifest',['"start_url"']],['icon-192.png',null],['icon-512.png',null],['icon-maskable-512.png',null]];
+const FILES=[['index.html',['Chargement de Kassa']],['demo.html',['code d’essai de 48 h','version 5 (12/12/2026)']],['pro.html',['endTest','version 5 (12/12/2026)']],['sw.js',['kassa-v5']],['manifest.webmanifest',['"start_url"']],['icon-192.png',null],['icon-512.png',null],['icon-maskable-512.png',null]];
 const row=(a,ok,msg,sub)=>`<div class="r"><span>${a}${sub?'<small>'+sub+'</small>':''}</span><span class="${ok?'ok':'ko'}">${ok?'✓ ':'✗ '}${msg}</span></div>`;
 (async()=>{let bad=0,h='';
  for(const [n,marks] of FILES){
