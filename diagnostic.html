@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diagnostic Kassa</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#f6f4ef;color:#1d2a22}h1{font-size:20px}h2{font-size:16px;margin:20px 0 4px}.r{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e3dfd5}.ok{color:#0f7a4a;font-weight:600;white-space:nowrap}.ko{color:#c2410c;font-weight:600;white-space:nowrap}small{color:#6b7a70;display:block}a{color:#0f7a4a}</style></head><body>
+<h1>🔍 Diagnostic Kassa</h1><p id="s">Vérification en cours…</p>
+<h2>Fichiers du site</h2><div id="f"></div><h2>Votre navigateur</h2><div id="e"></div>
+<p style="margin-top:24px"><a href="./">Ouvrir Kassa</a></p>
+<script>
+const FILES=[['index.html',['Chargement de Kassa']],['demo.html',['code d’essai de 48 h','version 4 (11/12/2026)']],['pro.html',['endTest','version 4 (11/12/2026)']],['sw.js',['kassa-v4']],['manifest.webmanifest',['"start_url"']],['icon-192.png',null],['icon-512.png',null],['icon-maskable-512.png',null]];
+const row=(a,ok,msg,sub)=>`<div class="r"><span>${a}${sub?'<small>'+sub+'</small>':''}</span><span class="${ok?'ok':'ko'}">${ok?'✓ ':'✗ '}${msg}</span></div>`;
+(async()=>{let bad=0,h='';
+ for(const [n,marks] of FILES){
+  try{const r=await fetch(n+'?c='+Date.now(),{cache:'no-store'});
+   if(!r.ok){bad++;h+=row(n,0,'introuvable (HTTP '+r.status+')','Vérifiez que le fichier est à la racine du dépôt et que son nom est exactement « '+n+' » (sans « (1) » ni majuscule).');continue}
+   if(marks===null){const b=await r.blob();const okp=(r.headers.get('content-type')||'').includes('image/png')&&b.size>1000;if(!okp)bad++;h+=row(n,okp,okp?Math.round(b.size/1024)+' Ko':'fichier incorrect');continue}
+   const t=await r.text(),miss=marks.filter(m=>!t.includes(m));
+   if(miss.length){bad++;h+=row(n,0,'ancienne version',Math.round(t.length/1024)+' Ko ; texte attendu absent : « '+miss[0]+' »')}else h+=row(n,1,'à jour',Math.round(t.length/1024)+' Ko')
+  }catch(e){bad++;h+=row(n,0,'erreur réseau')}}
+ document.getElementById('f').innerHTML=h;
+ let e='';const chk=(n,c,m)=>{e+=row(n,c,c?'oui':(m||'non'))};
+ chk('Connexion sécurisée (https)',window.isSecureContext);chk('Calcul de sécurité (codes d’activation)',!!(window.crypto&&crypto.subtle));chk('Installation hors ligne possible',!!navigator.serviceWorker,'non pris en charge');
+ let ls=false;try{localStorage.setItem('_t','1');localStorage.removeItem('_t');ls=true}catch(x){}chk('Stockage des données',ls,'bloqué');
+ let ok=true;try{new Function('async()=>{const o={a:1};return[...Object.entries(o)]}')}catch(x){ok=false}chk('Navigateur assez récent',ok);
+ document.getElementById('e').innerHTML=e;
+ document.getElementById('s').innerHTML=bad?'<b class="ko">'+bad+' problème(s) sur le site.</b> Corrigez les lignes marquées ✗, puis rechargez cette page.':'<b class="ok">Tous les fichiers sont présents et à jour.</b>';
+})();
+</script></body></html>
