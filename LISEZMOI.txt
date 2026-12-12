@@ -1,0 +1,15 @@
+KASSA - application installable (PWA) : Kassa Demo + Kassa Pro
+
+1. Decompressez ce dossier sur un ordinateur.
+2. Mettez-le en ligne sur un hebergement statique gratuit (Netlify Drop, Cloudflare Pages ou GitHub Pages).
+   Ce n'est pas un serveur a programmer : il suffit d'y deposer les fichiers. Vous obtenez une adresse en https://.
+3. Sur le telephone, ouvrez cette adresse, puis installez l'application :
+   Android (Chrome) : menu (3 points) > Installer l'application.
+   iPhone (Safari) : Partager > Sur l'ecran d'accueil.
+4. Ouvrez Kassa depuis l'icone installee. Elle demarre en Kassa Demo.
+   Pour passer a Kassa Pro : bouton "Activer Pro" en haut, puis entrez un code d'activation.
+   IMPORTANT : installez d'abord, activez ensuite dans l'application installee.
+5. Au premier lancement de Kassa Pro : le patron saisit son nom et un code a 5 chiffres.
+
+Les codes d'activation sont dans un fichier separe (ne le mettez JAMAIS en ligne).
+Pour mettre a jour : remplacez les fichiers sur l'hebergement.
