@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diagnostic Kassa</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#f6f4ef;color:#1d2a22}h1{font-size:20px}h2{font-size:16px;margin:20px 0 4px}.r{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e3dfd5}.ok{color:#0f7a4a;font-weight:600;white-space:nowrap}.ko{color:#c2410c;font-weight:600;white-space:nowrap}small{color:#6b7a70;display:block}a{color:#0f7a4a}</style></head><body>
 <h1>🔍 Diagnostic Kassa</h1><p id="s">Vérification en cours…</p>
-<h2>Fichiers du site</h2><div id="f"></div><h2>Votre navigateur</h2><div id="e"></div>
+<h2>Fichiers du site</h2><div id="f"></div><h2>Votre navigateur</h2><div id="e"></div><h2>Disponible sans internet</h2><div id="o"></div>
 <p style="margin-top:24px"><a href="./">Ouvrir Kassa</a></p>
 <script>
-const FILES=[['index.html',['Chargement de Kassa']],['demo.html',['code d’essai de 48 h','version 5 (12/12/2026)']],['pro.html',['endTest','version 6 (12/12/2026)']],['sw.js',['kassa-v5']],['manifest.webmanifest',['"start_url"']],['icon-192.png',null],['icon-512.png',null],['icon-maskable-512.png',null]];
+const FILES=[['index.html',['Chargement de Kassa']],['demo.html',['code d’essai de 48 h','version 7 (13/12/2026)']],['pro.html',['endTest','version 7 (13/12/2026)']],['sw.js',['kassa-v7']],['manifest.webmanifest',['"start_url"']],['icon-192.png',null],['icon-512.png',null],['icon-maskable-512.png',null]];
 const row=(a,ok,msg,sub)=>`<div class="r"><span>${a}${sub?'<small>'+sub+'</small>':''}</span><span class="${ok?'ok':'ko'}">${ok?'✓ ':'✗ '}${msg}</span></div>`;
 (async()=>{let bad=0,h='';
  for(const [n,marks] of FILES){
@@ -20,6 +20,8 @@ const row=(a,ok,msg,sub)=>`<div class="r"><span>${a}${sub?'<small>'+sub+'</small
  let ls=false;try{localStorage.setItem('_t','1');localStorage.removeItem('_t');ls=true}catch(x){}chk('Stockage des données',ls,'bloqué');
  let ok=true;try{new Function('async()=>{const o={a:1};return[...Object.entries(o)]}')}catch(x){ok=false}chk('Navigateur assez récent',ok);
  document.getElementById('e').innerHTML=e;
+ let o='';for(const n of['index.html','demo.html','pro.html']){let k=false;try{k=!!(window.caches&&await caches.match(n))}catch(x){}o+=row(n,k,k?'en mémoire':'pas encore en mémoire')}
+ document.getElementById('o').innerHTML=o+'<p style="font-size:13px">Si une ligne est ✗ : ouvrez Kassa dans ce navigateur, patientez 10 secondes, puis rechargez cette page.</p>';
  document.getElementById('s').innerHTML=bad?'<b class="ko">'+bad+' problème(s) sur le site.</b> Corrigez les lignes marquées ✗, puis rechargez cette page.':'<b class="ok">Tous les fichiers sont présents et à jour.</b>';
 })();
 </script></body></html>
