@@ -1,4 +1,5 @@
-const C='kassa-v10',F=['./','index.html','demo.html','pro.html'],G=['manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='kassa-v11',F=['./','index.html','demo.html','pro.html','config.js'],G=['manifest.webmanifest','icon-192.png','icon-512.png'];
+
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{
  await Promise.all(F.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>{if(!r.ok)throw new Error(u);return c.put(u,r)})));
  await Promise.all(G.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>{if(r.ok)return c.put(u,r)}).catch(()=>{})))
