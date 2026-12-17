@@ -1,187 +1,22 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<script src="config.js"></script>
-<meta charset="utf-8">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f7a4a">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kassa">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
-<title>Kassa Démo</title>
-<style>
-:root{--bg:#f6f4ef;--cd:#fff;--tx:#1d2a22;--mu:#6b7a70;--ac:#0f7a4a;--ax:#fff;--wn:#c2410c;--bd:#e3dfd5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--cd:#1d2620;--tx:#e8efe9;--mu:#93a398;--ac:#34c27a;--ax:#06210f;--wn:#fb923c;--bd:#2c382f;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#141a16;--cd:#1d2620;--tx:#e8efe9;--mu:#93a398;--ac:#34c27a;--ax:#06210f;--wn:#fb923c;--bd:#2c382f;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:560px;margin:0 auto;padding:12px 12px 100px}
-header{display:flex;justify-content:space-between;align-items:baseline;padding:6px 2px}
-h1{font-size:20px;margin:0}
-.mu{color:var(--mu)}.low{color:var(--wn)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.tile{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:left;color:var(--tx);display:flex;flex-direction:column;gap:2px;font:inherit;cursor:pointer;min-height:78px}
-.tile span{color:var(--ac);font-weight:600}.tile.off{opacity:.45}
-.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:12px}
-.card h2{font-size:15px;margin:0 0 8px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd)}
-.row:last-child{border:0}
-.b{display:inline-block;background:var(--ac);color:var(--ax);border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;text-align:center}
-.g{background:transparent;color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}
-.g.on{border-color:var(--ac);color:var(--ac);font-weight:700}
-.sm{padding:4px 11px}
-button:disabled{opacity:.4;cursor:not-allowed}
-.lkb{font-size:13px;color:var(--mu);text-align:center;margin:10px 0 0}
-input,select{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);width:100%}
-.f{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.modes{display:flex;gap:6px;margin:10px 0}.modes .g{flex:1;padding:9px 4px}
-.tot{font-size:24px;font-weight:700}
-.big{font-size:26px;font-weight:700;color:var(--ac)}
-.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--cd);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
-nav button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:12px;padding:8px 2px;border-radius:10px;cursor:pointer}
-nav button.on{color:var(--ac);font-weight:700}
-.toast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;z-index:5}
-.bars{display:flex;align-items:flex-end;gap:6px;height:90px}
-.bars div{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px}
-.lb{display:flex;gap:6px;text-align:center;font-size:12px;color:var(--mu)}.lb span{flex:1}
-@media(min-width:768px){nav{left:50%;right:auto;transform:translateX(-50%);width:560px;max-width:100%;border:1px solid var(--bd);border-bottom:0;border-radius:12px 12px 0 0}}
-</style>
-</head>
-<body>
-<div class="wrap"><header><h1>🛒 Kassa <small class="mu">Démo</small></h1><button class="g sm" data-a="tab" data-v="act">🔑 Activer Pro</button></header><main id="app"></main></div>
-<nav>
-<button data-a="tab" data-v="vendre">🛒<br>Vendre</button>
-<button data-a="tab" data-v="stock">📦<br>Stock</button>
-<button data-a="tab" data-v="credits">📒<br>Crédits</button>
-<button disabled>🔒<br>Historique</button>
-<button data-a="tab" data-v="bilan">📊<br>Bilan</button>
-</nav>
-<div class="toast" id="toast"></div>
-<script>
-const LH=["3a564e11b5d870e47519e42ec1fa55836b170cf0ae38c05dce46db925974ef88", "cb22263c49db0016d3b200bc7e1298ac9ee848562afb062d239621540dfa4b97", "5b4cbd8cfd9d72a3ce90c1cd39ff725c61531471cc9624c48402b2878c5c60ae", "cc6ba4d4fdbc1545bddbce8ac2da0b2109a427ec51a1a8f288dde441a874dba4", "3a0a6e2ca0f26fb14238f9b60ee5af82d76546640311acdfdcc1784959384666", "3f819b72a9cc92769db390c010fc1c1038e0f9c369759c97b0f7c9f04acf87a5", "cc0dcc01c6e9bf7653e48420466801c98ff649cc921b0423a8ea9c32dce002a5", "55993219226f446905d7643bf0b16153ff923868cac90a1467405ae7bbc3230e", "37dd1eeb3f97ab63328a9b45acb544dde59f4020ba5015b05e0f8348df851e19", "45955ce594cc9225f0fe3867b88399058c4d8c1fc6fa08ebd1c0fd9844dc5fdf", "15ee47c326a1f0cad764afa6f9b58fe945dc6a459bb47b8ecf6e4331fb46c128", "9632cd2095619cf51b457d662dffca7629aa4722c3a37c00879c3c74f4d6de0f", "510043cd1fc13b28d64053676625e8c4b8b667e7e105a8e4891378b5ca465e93", "1ac107a760e494923a281e301c837880608b1f6c515ae61400187e47825e6217", "31971e6b8622d474ad4910271d03bce49f7e4812c42f9a82480599501d4e38cd", "001cb747bc982587b0eae00d77aa7fdcb522d0a2b34e955c9fe935cdcddd2824", "81d7fe9e95c63680a37fd89df475a0df4250613af6c1531984a1dc01667f804b", "9b2d3137480a064dfc750fc3adece99dd97659ceb89eba3befdebc579230dad9", "0f5055b411b99337bcbd882b3d045a95fc528bb678f4aa210aac1fe879206d94", "baa361a83bd484701c01cc7360453a5d2adb11f12069a886ea894bcec9133d76", "5e55857b2badced10e3c58834e8e2d10908c5d4c2b6e9938e890be8f2c9c0d9e", "6e6eafaae9774926dddcd9e471ee593c45cc5628d822c7e02297a830eb64e5d0", "c719bd84c80b32b975487450393cc3183130dda857268c5ed9f2d5d66e50c3dc", "d92534d60395b1504e69be1e24c0969906a5adb3f398014d0d00ba4226ece91b", "1fac80ea15154e1f0fc30a0854f395be927044f42c3742034b58e4ccba16d445", "318943d7bc28f77fb6fdee1469c4476a17586455f8dc4cf97a837680f24eddfe", "12799c63c1102891f6b7e3e1c68943d410078cb6ee10e7fecbac2468e62d4c32", "2f6b035b04ca7188691de92667bb3a09d8ecfbd8a5d5b188d5c83f45d3a46d2c", "3c90f563209237fb72efe9762679f313a743ec194a91673e9064736b54fc04df", "5f59cd296043019f3e4fdd3a8e58f7ad2bacb3a0531db61c4ae219a2e0e01624"];
-const LT=["4eaa3e8e855c1b7e6265fcae85bf7c925ce74444cbd2e87c16aec067b87d7b86", "aa4ee7f62dc6276694bebf573b8f9e8542af536f31ede46bafe028f4a751b714", "7a467612c9f4a99284b3ca73ac37e11a5e819f147ae3df0e52ddc618dfe213b6", "3570872c9d868b685de9eaa1975c3544b47101393a7e93a14bd8e92f82535fe1", "2739530931f21508b003692460a8d60d35c222bf2446e4626a20466b01e87d07", "109e7049728a01c840b47bb9dcd10d8f401addbaf8943d5d00ce883e5949e7f7", "0d9faa64a9af5d7bfdfa791cb6dd646a662e26c77c52862c291d200fe48d2481", "c142f08e033b96f4bde5cf6f238c5d8b7413a2a0239389a69cc7d8ebf8b61ade", "4beb955176f18d9138ba69003525d3cdd664e87b313339768deef91b8aa78149", "b71eee8755c6e27f87a858b3b8a62826413bd0af0635f0f1b400e04fef0af8c5", "711f43bcb31b151413dac08eb081ab52388bda06e3773965e29bdc6c708d471f", "77deb377aadfd15691947bf9f3bae97e21f4104acdc5bde39800a25deae7e231", "3585c12a9b897784c0616c0f1388e64ca3d88698ab85ca9b0f9582c3cd3761d5", "fc2dd8dcf9050a6e28a93ba2468aef52fe39ef238576d9bea964f91a81dd0d9a", "015c978f3fc95847a1383f9c78c37caef333869b3a059934430d4cbac396f50e", "9217008849eb322ceaba4947b6842901d9605796efd383fc35dfcb3645eb92aa", "9774423bf3d98cc16b8ecd5682551f35fc8f9be51385233cef99061a0b4079d4", "6d656f61c0a112fa611b5fcc2c025c6869c052b0dede7b84fe19605c0d4b806d", "3059f345ea9afc788df30e8b4f13cf2e6141c412f297edf49f16365aefccc991", "8ed49e4352d53061ab08610b7b693cca03e4f2a08d35395ef4646f65c4cfc316"];
-async function hsh(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kassa-pro|'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function chk(c){c=(c||'').toUpperCase();const m=c.match(/[A-Z2-9]{4}[^A-Z0-9]*[A-Z2-9]{4}[^A-Z0-9]*[A-Z2-9]{4}[^A-Z0-9]*[A-Z2-9]{4}/g)||[];for(const x of m){const k=x.replace(/[^A-Z0-9]/g,'');if(k.length==16){try{const h=await hsh(k);if(LH.includes(h)||LT.includes(h))return h}catch(e){}}}return null}
-const K='kassa-demo-v1',D=864e5,$=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=n=>Math.round(n).toLocaleString('fr-FR')+' FCFA';
-const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);
-const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
-const sod=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
-let S,tab='vendre',cart={},mode='cash',openC='',editP='',delP='';
-function demo(){
- const P=[['Riz 1 kg',700,550,24],['Huile 1 L',1500,1250,12],['Sucre 1 kg',800,650,4],['Savon',250,180,30],['Lait en poudre',500,400,3],['Sardines',600,480,18]];
- S={products:P.map((a,i)=>({id:i+1,n:a[0],p:a[1],c:a[2],s:a[3]})),clients:[{id:1,n:'Mama Rose',tel:''},{id:2,n:'M. Paul',tel:''}],sales:[],pays:[]};
- const now=Date.now();
- for(let i=0;i<16;i++){const p=S.products[i%6],q=1+i%3,t=now-(i%6)*D-i*18e5,cr=i%5==0;
-  S.sales.push({id:t,t,items:[{id:p.id,n:p.n,q,p:p.p,c:p.c}],tot:p.p*q,mode:cr?'credit':(i%2?'momo':'cash'),cid:cr?1+i%2:0})}
-}
-function load(){try{S=JSON.parse(localStorage.getItem(K))}catch(e){S=null}if(!S||!S.products){demo();save()}}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
-const prod=id=>S.products.find(p=>p.id==id);
-const bal=id=>sum(S.sales.filter(s=>s.mode=='credit'&&s.cid==id),s=>s.tot)-sum(S.pays.filter(p=>p.cid==id),p=>p.amt);
-
-function vVendre(){
- const it=Object.entries(cart).map(([id,q])=>({p:prod(id),q})).filter(x=>x.p),tot=sum(it,x=>x.p.p*x.q);
- const M=[['cash','Espèces'],['momo','Mobile Money'],['credit','Crédit']];
- return `<div class="grid">${S.products.map(p=>`<button class="tile${p.s<=0?' off':''}" data-a="add" data-v="${p.id}"><b>${esc(p.n)}</b><span>${fmt(p.p)}</span><small class="${p.s<=5?'low':'mu'}">Stock : ${p.s}</small></button>`).join('')}</div>
- <section class="card"><h2>Panier</h2>${it.length?it.map(x=>`<div class="row"><span>${esc(x.p.n)}<br><small class="mu">${fmt(x.p.p)} × ${x.q}</small></span><span><button class="g sm" data-a="dec" data-v="${x.p.id}">−</button> ${x.q} <button class="g sm" data-a="add" data-v="${x.p.id}">+</button> <button class="g sm" disabled>Détail 🔒</button></span></div>`).join(''):'<p class="mu">Touchez un produit pour l’ajouter.</p>'}
- <div class="row"><span>Total</span><span class="tot">${fmt(tot)}</span></div>
- <div class="modes">${M.map(m=>`<button class="g${mode==m[0]?' on':''}" data-a="mode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>
- ${mode=='credit'?(S.clients.length?`<select id="cl">${S.clients.map(c=>`<option value="${c.id}">${esc(c.n)} (doit ${fmt(bal(c.id))})</option>`).join('')}</select><br><br>`:'<p class="mu">Ajoutez d’abord un client dans l’onglet Crédits.</p>'):''}
- <button class="b" style="width:100%" data-a="ok">Encaisser ${tot?fmt(tot):''}</button><button class="g" style="width:100%;margin-top:8px" disabled>↩ Annuler / corriger une vente 🔒</button><p class="lkb">🔒 Fonctions grisées : disponibles dans Kassa Pro.</p></section>`;
-}
-function vStock(){
- return `<section class="card"><h2>Nouveau produit</h2><div class="f"><input id="pn" placeholder="Nom du produit"><input id="ps" type="number" inputmode="numeric" placeholder="Quantité en stock"><input id="pp" type="number" inputmode="numeric" placeholder="Prix de vente"><input id="pc" type="number" inputmode="numeric" placeholder="Prix d’achat"></div><button class="b" data-a="newp">Ajouter</button></section>
- <section class="card"><h2>Mes produits (${S.products.length})</h2>${S.products.map(p=>editP==p.id?`<div style="padding:8px 0;border-bottom:1px solid var(--bd)"><div class="f"><input id="en" style="grid-column:1/-1" value="${esc(p.n)}" placeholder="Nom du produit"><input id="ep" type="number" inputmode="numeric" value="${p.p}" placeholder="Prix de vente"><input id="ec" type="number" inputmode="numeric" value="${p.c}" placeholder="Prix d’achat"></div><button class="b" data-a="savep" data-v="${p.id}">Enregistrer</button> <button class="g" data-a="editp" data-v="${p.id}">Annuler</button> ${delP==p.id?`<button class="b" style="background:var(--wn)" data-a="delp" data-v="${p.id}">Confirmer la suppression</button>`:`<button class="g" style="color:var(--wn)" data-a="askdel" data-v="${p.id}">Supprimer</button>`}</div>`:`<div class="row"><span>${esc(p.n)} <button class="g sm" data-a="editp" data-v="${p.id}" aria-label="Modifier">✏️</button><br><small class="mu">Vente ${fmt(p.p)} · Achat ${fmt(p.c)}</small></span><span><button class="g sm" data-a="stk" data-v="${p.id}:-1">−</button> <b class="${p.s<=5?'low':''}">${p.s}</b> <button class="g sm" data-a="stk" data-v="${p.id}:1">+1</button> <button class="g sm" data-a="stk" data-v="${p.id}:10">+10</button></span></div>`).join('')}</section>`;
-}
-function vCred(){
- const L=[...S.clients].sort((a,b)=>bal(b.id)-bal(a.id));
- return `<section class="card"><h2>Nouveau client</h2><div class="f"><input id="cn" placeholder="Nom"><input id="ct" type="tel" placeholder="Téléphone avec indicatif"></div><button class="b" data-a="newc">Ajouter</button></section>
- <section class="card"><h2>Carnet de crédits · ${fmt(sum(S.clients,c=>bal(c.id)))} à récupérer</h2>${L.map(c=>{const b=bal(c.id),d=c.tel.replace(/\D/g,'');
-  return `<div class="row" data-a="openc" data-v="${c.id}" style="cursor:pointer"><span>${esc(c.n)}</span><b class="${b>0?'low':''}">${fmt(b)}</b></div>`+(openC==c.id?`<div style="padding:6px 0 12px"><input id="am" type="number" inputmode="numeric" placeholder="Montant payé"><br><br><button class="b" data-a="cpay" data-v="${c.id}">Enregistrer le paiement</button>${b>0&&d?` <a class="b" target="_blank" rel="noopener" href="https://wa.me/${d}?text=${encodeURIComponent('Bonjour '+c.n+', petit rappel : vous devez '+fmt(b)+'. Merci !')}">Relancer sur WhatsApp</a>`:''}</div>`:'')}).join('')||'<p class="mu">Aucun client.</p>'}</section>`;
-}
-function vBilan(){
- const T=S.sales.filter(s=>s.t>=sod()),mg=sum(T,s=>sum(s.items,i=>(i.p-i.c)*i.q));
- const days=[...Array(7)].map((_,k)=>{const a=sod()-(6-k)*D;return{a,v:sum(S.sales.filter(s=>s.t>=a&&s.t<a+D),s=>s.tot)}}),mx=Math.max(1,...days.map(d=>d.v));
- const top={};S.sales.filter(s=>s.t>=sod()-6*D).forEach(s=>s.items.forEach(i=>top[i.n]=(top[i.n]||0)+i.q));
- const tp=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,3),lo=S.products.filter(p=>p.s<=5);
- const bm=m=>sum(T.filter(s=>s.mode==m),s=>s.tot);
- return `<div class="kp"><section class="card"><span class="mu">Ventes du jour</span><div class="big">${fmt(sum(T,s=>s.tot))}</div><small class="mu">${T.length} vente(s)</small></section><section class="card"><span class="mu">Marge estimée</span><div class="big">${fmt(mg)}</div><small class="mu">vente − achat</small></section></div>
- <section class="card"><h2>Dépenses 🔒</h2><div class="f"><input disabled placeholder="Dépense (ex. transport)"><input disabled placeholder="Montant"></div><button class="b" disabled>Ajouter la dépense</button></section>
- <section class="card"><button class="b" style="width:100%" disabled>📲 Envoyer le bilan par WhatsApp 🔒</button></section>
- <section class="card"><h2>Aujourd’hui par mode de paiement</h2><div class="row"><span>Espèces</span><b>${fmt(bm('cash'))}</b></div><div class="row"><span>Mobile Money</span><b>${fmt(bm('momo'))}</b></div><div class="row"><span>Crédit (à récupérer)</span><b>${fmt(bm('credit'))}</b></div></section>
- <section class="card"><h2>7 derniers jours</h2><div class="bars">${days.map(d=>`<div style="height:${Math.max(2,d.v/mx*100)}%"></div>`).join('')}</div><div class="lb">${days.map(d=>`<span>${new Date(d.a).toLocaleDateString('fr-FR',{weekday:'narrow'})}</span>`).join('')}</div></section>
- <section class="card"><h2>Les plus vendus (7 jours)</h2>${tp.map(t=>`<div class="row"><span>${esc(t[0])}</span><b>${t[1]}</b></div>`).join('')||'<p class="mu">Pas encore de ventes.</p>'}</section>
- <section class="card"><h2>À racheter bientôt</h2>${lo.map(p=>`<div class="row"><span>${esc(p.n)}</span><b class="low">${p.s} restant(s)</b></div>`).join('')||'<p class="mu">Tout va bien.</p>'}</section>
- <p class="mu" style="font-size:13px;text-align:center">Version de démonstration : les données restent sur cet appareil.</p>`;
-}
-function licLeftD(){try{const t=+localStorage.getItem('kassa-lic-t')||0;return t?Math.ceil((t+365*864e5-Date.now())/864e5):null}catch(e){return null}}
-function vAct(){
- let has=false;try{has=!!localStorage.getItem('kassa-lic')}catch(e){}
- if(has){const n=licLeftD();return `<section class="card"><h2>🔑 Kassa Pro</h2><p class="mu" style="font-size:14px">${n!==null&&n<=0?'Votre licence Kassa Pro a expiré. Ouvrez Kassa Pro pour entrer un nouveau code : vos données sont conservées.':'Kassa Pro est déjà activé sur cet appareil'+(n!==null?' ('+n+' jours restants)':'')+'.'}</p><button class="b" style="width:100%" data-a="gopro">Ouvrir Kassa Pro</button><br><br><button class="g" style="width:100%" data-a="tab" data-v="vendre">Retour à la démo</button><p class="mu" style="font-size:12px;text-align:center;margin:10px 0 0">Kassa Démo · version 7 (13/12/2026)</p></section>`}
- return `<section class="card"><h2>🔑 Activer Kassa Pro</h2><p class="mu" style="font-size:14px">Entrez le code que vous avez reçu (code d’essai de 48 h ou code d’activation complet). À la première activation, Kassa Pro démarre avec des données vierges et un seul compte : le vôtre (patron). Les données de cette démonstration ne sont pas reprises. Une licence complète est valable 365 jours à partir de l’activation ; un code d’essai, 48 heures.</p><input id="lc" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><br><br><button class="b" style="width:100%" data-a="lic">Activer</button><p id="lm" class="low" style="font-size:13px"></p><button class="g" style="width:100%" data-a="tab" data-v="vendre">Retour à la démo</button><p class="mu" style="font-size:12px;text-align:center;margin:10px 0 0">Kassa Démo · version 7 (13/12/2026)</p></section>`}
-const TRIAL=30,DMS=864e5;
-function t0(){let a=0;try{a=+localStorage.getItem('kassa-demo-t')||0}catch(e){}const v=[a,(S&&S.t0)||0].filter(x=>x>0);return v.length?Math.min(...v):0}
-function dLeft(){const s=t0();return s?Math.max(0,Math.ceil((s+TRIAL*DMS-Date.now())/DMS)):TRIAL}
-function expired(){try{if(localStorage.getItem('kassa-demo-x')==='1')return true}catch(e){}const s=t0();return !!s&&Date.now()>=s+TRIAL*DMS}
-function wipe(){try{localStorage.removeItem(K);localStorage.setItem('kassa-demo-x','1')}catch(e){}S=null}
-function tInit(){try{let s=t0();if(!s)s=Date.now();localStorage.setItem('kassa-demo-t',s);S.t0=s;save()}catch(e){}}
-function banner(){const n=dLeft(),w=n<=7,td=(()=>{try{return localStorage.getItem('kassa-test-done')==='1'}catch(e){return false}})();return (td?'<p class="low" style="font-size:13px;text-align:center;margin:0 0 8px">Votre essai Kassa Pro de 48 h est terminé. Entrez un code d’activation complet pour reprendre Kassa Pro avec vos données.</p>':'')+`<p class="${w?'low':'mu'}" style="font-size:13px;text-align:center;margin:0 0 8px">${w?'⚠️ ':''}Essai gratuit : ${n} jour${n>1?'s':''} restant${n>1?'s':''}.${w?' Ensuite, les données de démonstration seront supprimées de cet appareil.':''}<br><span id="off" style="font-size:12px"></span></p>`}
-function vBlocked(){return `<section class="card"><h2>⏳ Période d’essai terminée</h2><p class="mu" style="font-size:14px">Les 30 jours d’essai de Kassa Démo sont écoulés. Les données de démonstration ont été supprimées de cet appareil.</p><p style="font-size:14px">Pour continuer, activez <b>Kassa Pro</b> avec un code d’activation.</p><input id="lc" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><br><br><button class="b" style="width:100%" data-a="lic">Activer Kassa Pro</button><p id="lm" class="low" style="font-size:13px"></p><p class="mu" style="font-size:12px;text-align:center;margin:10px 0 0">Kassa Démo · version 7 (13/12/2026)</p></section>`}
-async function offCheck(){const e=document.getElementById('off');if(!e)return;let ok=false;try{if(window.caches){const r=await Promise.all(['index.html','demo.html','pro.html'].map(u=>caches.match(u)));ok=r.every(Boolean)}}catch(x){}e.textContent=ok?'✓ prêt hors ligne':'… préparation du mode hors ligne'}
-function render(){
- if(expired()){wipe();document.querySelector('nav').style.display='none';$('#app').innerHTML=vBlocked();return}
- $('#app').innerHTML=banner()+{vendre:vVendre,stock:vStock,credits:vCred,bilan:vBilan,act:vAct}[tab]();
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==tab));
-}
-const ACT={
- gopro:()=>location.replace('pro.html'),
- lic:async()=>{const m=$('#lm');if(!(window.crypto&&crypto.subtle)){m.textContent='Ouvrez Kassa depuis son adresse en https pour activer Pro.';return}
-  const k=await chk($('#lc').value);if(!k){m.textContent='Code invalide. Recopiez-le exactement tel qu’il figure dans votre fichier (16 lettres et chiffres). Vérifiez aussi le numéro de version affiché en bas de cette page.';return}
-  try{if(LT.includes(k)&&localStorage.getItem('kassa-test-done')==='1'){m.textContent='L’essai de 48 h a déjà été utilisé sur cet appareil. Demandez un code d’activation complet.';return}}catch(e){}
+ lic:async()=>{const m=$('#lm'),val=$('#lc').value.trim();m.textContent='';
+  if(!(window.crypto&&crypto.subtle)){m.textContent='Ouvrez Kassa depuis son adresse en https pour activer Pro.';return}
+  const clean=val.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(clean.length!==16){m.textContent='Code invalide. Recopiez-le exactement tel qu’il figure dans votre fichier (16 lettres et chiffres).';return}
+  if(window.KASSA_API){
+   m.textContent='Vérification de la licence sur le serveur…';
+   try{
+    const res=await fetch(window.KASSA_API+'/api/activate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:clean,label:navigator.platform||'Appareil'})});
+    const d=await res.json();
+    if(res.ok&&d.token){localStorage.setItem('kassa-cloud',JSON.stringify(d));location.replace('pro.html');return}
+    if(d.error==='need_pin'){const pin=prompt('Cette boutique existe déjà. Entrez le code PIN à 5 chiffres du propriétaire pour ajouter cet appareil :');
+     if(!pin){m.textContent='Activation annulée.';return}
+     const res2=await fetch(window.KASSA_API+'/api/activate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:clean,pin,label:navigator.platform||'Appareil'})});
+     const d2=await res2.json();
+     if(res2.ok&&d2.token){localStorage.setItem('kassa-cloud',JSON.stringify(d2));location.replace('pro.html');return}
+     m.textContent=d2.error==='bad_pin'?'Code PIN du propriétaire incorrect.':d2.error==='max_devices'?'Limite maximale d’appareils atteinte pour cette boutique.':'Erreur : '+(d2.error||'inconnue');return}
+    m.textContent=d.error==='invalid_code'?'Code invalide. Recopiez-le exactement tel qu’il figure dans votre fichier (16 lettres et chiffres).':d.error==='locked'?'Trop de tentatives. Réessayez dans 1 heure.':'Erreur serveur : '+(d.error||'inconnue');return
+   }catch(e){m.textContent='Impossible de joindre le serveur Cloud. Vérifiez votre connexion internet.';return}
+  }
+  const k=await chk(val);if(!k){m.textContent='Code invalide. Recopiez-le exactement tel qu’il figure dans votre fichier (16 lettres et chiffres).';return}
   try{localStorage.setItem('kassa-lic',k)}catch(e){m.textContent='Activation impossible : le stockage du navigateur est bloqué.';return}
   location.replace('pro.html')},
- tab:v=>{tab=v;editP=delP='';render();scrollTo(0,0)},
- add:id=>{const p=prod(id),q=(cart[id]||0)+1;if(q>p.s){toast('Stock insuffisant');return}cart[id]=q;render()},
- dec:id=>{if(--cart[id]<=0)delete cart[id];render()},
- mode:v=>{mode=v;render()},
- ok:()=>{
-  const it=Object.entries(cart).map(([id,q])=>({p:prod(id),q}));if(!it.length){toast('Le panier est vide');return}
-  let c=0;if(mode=='credit'){c=+(($('#cl')||{}).value);if(!c){toast('Choisissez un client');return}}
-  const t=Date.now();S.sales.push({id:t,t,items:it.map(x=>({id:x.p.id,n:x.p.n,q:x.q,p:x.p.p,c:x.p.c})),tot:sum(it,x=>x.p.p*x.q),mode,cid:c});
-  it.forEach(x=>x.p.s-=x.q);cart={};mode='cash';save();render();toast('Vente enregistrée ✓')},
- stk:v=>{const[a,b]=v.split(':'),p=prod(a);p.s=Math.max(0,p.s+ +b);save();render()},
- newp:()=>{const n=$('#pn').value.trim(),p=+$('#pp').value,c=+$('#pc').value||0,s=+$('#ps').value||0;
-  if(!n||!(p>0)){toast('Nom et prix de vente requis');return}
-  if(S.products.some(x=>norm(x.n)==norm(n))){toast('Ce produit existe déjà : modifiez son stock');return}
-  S.products.push({id:Date.now(),n,p,c,s});save();render();toast('Produit ajouté ✓')},
- newc:()=>{const n=$('#cn').value.trim();if(!n){toast('Nom requis');return}
-  if(S.clients.some(x=>norm(x.n)==norm(n))){toast('Ce client existe déjà');return}
-  S.clients.push({id:Date.now(),n,tel:$('#ct').value.trim()});save();render();toast('Client ajouté ✓')},
- editp:v=>{editP=editP==v?'':v;delP='';render()},
- askdel:v=>{delP=v;render()},
- delp:v=>{S.products=S.products.filter(p=>p.id!=v);delete cart[v];editP=delP='';save();render();toast('Produit supprimé')},
- savep:v=>{const p=prod(v),n=$('#en').value.trim(),pr=+$('#ep').value,c=+$('#ec').value||0;
-  if(!n||!(pr>0)){toast('Nom et prix de vente requis');return}
-  if(S.products.some(x=>x.id!=v&&norm(x.n)==norm(n))){toast('Ce nom est déjà utilisé');return}
-  p.n=n;p.p=pr;p.c=c;S.sales.forEach(s=>s.items.forEach(i=>{if(i.id==v)i.n=n}));editP=delP='';save();render();toast('Produit modifié ✓')},
- openc:v=>{openC=openC==v?'':v;render()},
- cpay:v=>{const a=Math.min(+$('#am').value,bal(v));if(!(a>0)){toast('Montant invalide');return}
-  S.pays.push({id:Date.now(),cid:+v,t:Date.now(),amt:a});save();render();toast('Paiement enregistré ✓')}
-};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v)});
-
-try{if(localStorage.getItem('kassa-lic'))location.replace('pro.html')}catch(e){}
-if(expired())wipe();else{load();tInit()}
-render();offCheck();setInterval(offCheck,3000);
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-</script>
-</body>
-</html>
